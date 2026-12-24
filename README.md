@@ -13,7 +13,7 @@ no backend, no database, no data leaving your device.
 
 * upload **csv, xls, xlsx, txt, or pdf** statements
 * flag suspicious transactions using statistical anomaly detection
-* automatically categorize spending across 40+ categories
+* automatically categorize spending across 10 categories
 * normalize messy merchant names
 
 ```text
@@ -48,7 +48,7 @@ all processing happens client-side.
 ## run locally
 
 ```bash
-git clone https://github.com/yourusername/finlens.git
+git clone https://github.com/jxyxia/finlens.git
 cd finlens
 npm install
 npm run dev
@@ -87,7 +87,7 @@ and hopefully whatever spreadsheet format your bank's intern invented.
 ## known limitations
 
 * scanned PDF statements are not supported yet
-* forecasting uses simple spending trends, not financial wizardry
+* forecasting projects your average daily spend and assumes a ₹50,000 opening balance, not financial wizardry
 * some local merchants may not be recognized
 
 ---

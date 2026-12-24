@@ -1,8 +1,10 @@
 import { Transaction, Forecast } from '@/types';
 
+/** Statements don't reliably include a balance, so the forecast assumes this opening balance. */
+export const ASSUMED_OPENING_BALANCE = 50000;
+
 /**
- * Simple linear regression-based month-end balance forecasting
- * Approximates Prophet's additive trend model
+ * Month-end balance estimate: average daily spend projected over the days left.
  */
 
 export function forecastBalance(transactions: Transaction[], currentBalance: number): Forecast {
@@ -44,7 +46,7 @@ export function forecastBalance(transactions: Transaction[], currentBalance: num
   };
 }
 
-export function estimateCurrentBalance(transactions: Transaction[], seedBalance: number = 50000): number {
+export function estimateCurrentBalance(transactions: Transaction[], seedBalance: number = ASSUMED_OPENING_BALANCE): number {
   // Estimate balance by summing all transactions from a seed
   const total = transactions.reduce((sum, t) => sum + t.amount, 0);
   return Math.max(0, seedBalance + total);

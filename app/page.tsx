@@ -10,7 +10,7 @@ import { Transaction, AnomalyDetail, Forecast } from '@/types';
 import { parseFile } from '@/lib/fileParser';
 import { detectAnomalies } from '@/lib/anomalyDetection';
 import { forecastBalance, estimateCurrentBalance } from '@/lib/forecasting';
-import { DEMO_TRANSACTIONS, DEMO_STATS } from '@/lib/demoData';
+import { DEMO_TRANSACTIONS } from '@/lib/demoData';
 
 const CategoryChart = dynamic(() => import('@/components/CategoryChart'), { ssr: false });
 const TrendChart    = dynamic(() => import('@/components/TrendChart'),    { ssr: false });
@@ -21,19 +21,17 @@ interface AppState {
   forecast: Forecast;
   totalCount: number;
   totalSpend: number;
-  spendChange: number;
 }
 
 function buildDemoState(): AppState {
   const { transactions, anomalies } = detectAnomalies(DEMO_TRANSACTIONS);
-  const balance = estimateCurrentBalance(transactions, 55000);
+  const balance = estimateCurrentBalance(transactions);
   const forecast = forecastBalance(transactions, balance);
   const spend = transactions.filter(t => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
   return {
     transactions, anomalies, forecast,
-    totalCount: DEMO_STATS.totalTransactions,
+    totalCount: transactions.length,
     totalSpend: spend,
-    spendChange: DEMO_STATS.spendChange,
   };
 }
 
@@ -64,10 +62,10 @@ export default function Home() {
         return;
       }
       const { transactions, anomalies } = detectAnomalies(raw);
-      const balance = estimateCurrentBalance(transactions, 50000);
+      const balance = estimateCurrentBalance(transactions);
       const forecast = forecastBalance(transactions, balance);
       const spend = transactions.filter(t => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
-      setState({ transactions, anomalies, forecast, totalCount: transactions.length, totalSpend: spend, spendChange: Math.floor(Math.random() * 30) + 5 });
+      setState({ transactions, anomalies, forecast, totalCount: transactions.length, totalSpend: spend });
       setActiveTab('overview');
     } catch (err) {
       console.error('Parse error:', err);
@@ -135,7 +133,6 @@ export default function Home() {
               totalTransactions={state.totalCount}
               anomaliesFound={state.anomalies.length}
               totalSpend={state.totalSpend}
-              spendChange={state.spendChange}
               predictedBalance={state.forecast.projectedBalance}
               forecastDate={forecastDate}
             />

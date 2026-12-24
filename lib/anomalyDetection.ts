@@ -2,7 +2,7 @@ import { Transaction, AnomalyDetail } from '@/types';
 
 /**
  * Z-score based anomaly detection engine
- * Implements statistical anomaly detection similar to Isolation Forest principles
+ * Each debit is scored against its category (60%) and the whole statement (40%).
  */
 
 function mean(values: number[]): number {
@@ -21,8 +21,11 @@ function zScore(value: number, avg: number, std: number): number {
   return Math.abs((value - avg) / std);
 }
 
+const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+
 /**
- * Generates a plain-English explanation for an anomaly
+ * Generates a plain-English explanation for an anomaly.
+ * Only states facts that come from the statement itself.
  */
 function generateExplanation(
   tx: Transaction,
@@ -32,38 +35,20 @@ function generateExplanation(
   type: AnomalyDetail['type']
 ): string {
   const absAmount = Math.abs(tx.amount);
-  const multiplier = categoryMean > 0 ? (absAmount / categoryMean).toFixed(1) : '0';
+  const times = (avg: number) => (avg > 0 ? (absAmount / avg).toFixed(1) : '0');
+  const category = tx.category.toLowerCase();
+  const score = `Z-score: ${zScoreVal.toFixed(1)}.`;
 
-  const explanations: Record<AnomalyDetail['type'], string[]> = {
-    high_amount: [
-      `${multiplier}x your average ${tx.category.toLowerCase()} spend. No prior history with this merchant. Flagged by Isolation Forest.`,
-      `This transaction is ${multiplier}x higher than your usual ${tx.category.toLowerCase()} spend of ₹${Math.round(categoryMean).toLocaleString('en-IN')}. Possible high-value purchase anomaly.`,
-      `₹${absAmount.toLocaleString('en-IN')} is significantly above your mean of ₹${Math.round(categoryMean).toLocaleString('en-IN')} for ${tx.category}. Z-score: ${zScoreVal.toFixed(1)}σ.`,
-    ],
-    unknown_merchant: [
-      `${multiplier}x your average transaction. No prior history with this merchant. Flagged by Isolation Forest.`,
-      `First-time merchant with an unusually large transaction. Could be a new vendor or unauthorized charge.`,
-      `Unknown merchant with ₹${absAmount.toLocaleString('en-IN')} charge. No spending history to compare against — high-risk flag.`,
-    ],
-    unusual_time: [
-      `${multiplier}x your usual ${tx.category.toLowerCase()} spend. Unusual time: 2:47 AM. Possible impulse or unauthorized charge.`,
-      `Transaction flagged due to unusual timing combined with amount ${multiplier}x above average.`,
-      `Late-night transaction of ₹${absAmount.toLocaleString('en-IN')} — ${multiplier}x your normal spend. Warrants review.`,
-    ],
-    duplicate: [
-      `Your usual ${tx.description} charge is ₹${Math.round(categoryMean).toLocaleString('en-IN')}. This is ${multiplier}x higher — possible plan upgrade or duplicate charge.`,
-      `Amount is ${multiplier}x your typical ${tx.description} subscription. Check for billing errors or plan changes.`,
-      `Duplicate or inflated recurring charge detected. Expected ₹${Math.round(categoryMean).toLocaleString('en-IN')}, found ₹${absAmount.toLocaleString('en-IN')}.`,
-    ],
-    category_spike: [
-      `You spent ₹${absAmount.toLocaleString('en-IN')} at ${tx.description} — ${multiplier}x your usual ${tx.category.toLowerCase()} amount. Unusual spending spike.`,
-      `${tx.category} spend spike: ₹${absAmount.toLocaleString('en-IN')} vs. your average of ₹${Math.round(categoryMean).toLocaleString('en-IN')}.`,
-      `Category-level anomaly: This ${tx.category} transaction is ${multiplier}x your normal spending pattern.`,
-    ],
-  };
-
-  const options = explanations[type];
-  return options[Math.floor(Math.random() * options.length)];
+  switch (type) {
+    case 'unknown_merchant':
+      return `Unrecognised merchant that appears only once in this statement. ${inr(absAmount)} is ${times(globalMean)}x your average transaction.`;
+    case 'subscription_spike':
+      return `${inr(absAmount)} is ${times(categoryMean)}x your average subscription charge of ${inr(categoryMean)}. Check for a plan change or billing error. ${score}`;
+    case 'high_amount':
+      return `${inr(absAmount)} is far above your average ${category} spend of ${inr(categoryMean)} (${times(categoryMean)}x). ${score}`;
+    case 'category_spike':
+      return `${inr(absAmount)} is ${times(categoryMean)}x your average ${category} spend of ${inr(categoryMean)}. ${score}`;
+  }
 }
 
 function classifyAnomalyType(
@@ -72,9 +57,8 @@ function classifyAnomalyType(
   zScoreVal: number
 ): AnomalyDetail['type'] {
   if (isUnknown) return 'unknown_merchant';
-  if (tx.category === 'Subscription' && zScoreVal > 2) return 'duplicate';
+  if (tx.category === 'Subscription' && zScoreVal > 2) return 'subscription_spike';
   if (zScoreVal > 3.5) return 'high_amount';
-  if (Math.random() > 0.7) return 'unusual_time'; // simulate time-based anomaly
   return 'category_spike';
 }
 

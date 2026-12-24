@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { ASSUMED_OPENING_BALANCE } from '@/lib/forecasting';
 
 interface StatCardsProps {
   totalTransactions: number;
   anomaliesFound: number;
   totalSpend: number;
-  spendChange: number;
   predictedBalance: number;
   forecastDate: string;
 }
@@ -54,7 +54,7 @@ function StatCard({
 
 export default function StatCards({
   totalTransactions, anomaliesFound, totalSpend,
-  spendChange, predictedBalance, forecastDate,
+  predictedBalance, forecastDate,
 }: StatCardsProps) {
   const anomalyPct = ((anomaliesFound / Math.max(totalTransactions, 1)) * 100).toFixed(1);
 
@@ -75,13 +75,13 @@ export default function StatCards({
         label="Total spend"
         value={totalSpend}
         prefix="₹"
-        sub={`<span style="color:var(--red)">↑ ${spendChange}%</span> vs last month`}
+        sub="debits in this statement"
       />
       <StatCard
         label="Predicted balance"
         value={predictedBalance}
         prefix="₹"
-        sub={`end of month · ${forecastDate}`}
+        sub={`${forecastDate} · assumes ₹${ASSUMED_OPENING_BALANCE.toLocaleString('en-IN')} opening balance`}
         color={predictedBalance > 0 ? 'var(--green)' : 'var(--red)'}
       />
     </div>

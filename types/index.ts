@@ -20,7 +20,7 @@ export interface AnomalyDetail {
   transaction: Transaction;
   confidence: number;
   explanation: string;
-  type: 'high_amount' | 'unknown_merchant' | 'unusual_time' | 'duplicate' | 'category_spike';
+  type: 'high_amount' | 'unknown_merchant' | 'subscription_spike' | 'category_spike';
 }
 
 export interface Forecast {
@@ -36,6 +36,5 @@ export interface DashboardStats {
   totalTransactions: number;
   anomaliesFound: number;
   totalSpend: number;
-  spendChange: number; // % vs last month estimate
   predictedBalance: number;
 }
