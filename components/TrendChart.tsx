@@ -11,6 +11,7 @@ import {
   Filler,
 } from 'chart.js';
 import { Transaction } from '@/types';
+import { oldestFirst } from '@/lib/dateOrder';
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Filler);
 
@@ -29,9 +30,9 @@ export default function TrendChart({ transactions }: TrendChartProps) {
     dailyMap[tx.date] = (dailyMap[tx.date] ?? 0) + Math.abs(tx.amount);
   }
 
-  // Sort by insertion order (already in date order from parsing)
-  const entries = Object.entries(dailyMap)
-    .slice(-20); // last 20 data points
+  const entries = oldestFirst(Object.keys(dailyMap))
+    .slice(-20) // most recent 20 days
+    .map((date): [string, number] => [date, dailyMap[date]]);
 
   const labels = entries.map(([d]) => d);
   const data   = entries.map(([, v]) => v);
