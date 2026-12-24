@@ -1,0 +1,1 @@
+FinLens overview of a demo bank statement with spending by category, a daily spending chart and one flagged transaction
