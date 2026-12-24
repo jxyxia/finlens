@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { Transaction } from '@/types';
+import { oldestFirst } from '@/lib/dateOrder';
 
 interface TransactionTableProps {
   transactions: Transaction[];
@@ -45,6 +46,11 @@ export default function TransactionTable({ transactions, totalCount, selectedId,
     [transactions]
   );
 
+  const dateRank = useMemo(() => {
+    const dates = oldestFirst([...new Set(transactions.map(t => t.date))]);
+    return new Map(dates.map((date, i) => [date, i]));
+  }, [transactions]);
+
   const filtered = useMemo(() => {
     let list = [...transactions];
 
@@ -60,12 +66,12 @@ export default function TransactionTable({ transactions, totalCount, selectedId,
     list.sort((a, b) => {
       let diff = 0;
       if (sort === 'amount') diff = Math.abs(a.amount) - Math.abs(b.amount);
-      else diff = a.date.localeCompare(b.date);
+      else diff = dateRank.get(a.date)! - dateRank.get(b.date)!;
       return sortDir === 'desc' ? -diff : diff;
     });
 
     return list;
-  }, [transactions, search, filter, catFilter, sort, sortDir]);
+  }, [transactions, dateRank, search, filter, catFilter, sort, sortDir]);
 
   const toggleSort = (key: SortKey) => {
     if (sort === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
