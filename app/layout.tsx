@@ -2,13 +2,14 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://finlens-eight.vercel.app'),
   title: 'FINLENS - Personal Finance Anomaly Detector',
   description:
-    'Upload your bank statement and let FINLENS detect spending anomalies, flag unusual transactions, and predict your month-end balance using ML-powered analysis.',
-  keywords: ['finance', 'anomaly detection', 'bank statement', 'spending analysis', 'machine learning', 'fintech'],
+    'Spots unusual transactions in your bank statement and shows where your money goes. Your file stays in your browser.',
+  keywords: ['finance', 'anomaly detection', 'bank statement', 'spending analysis', 'fintech'],
   openGraph: {
     title: 'FINLENS - Personal Finance Anomaly Detector',
-    description: 'ML-powered anomaly detection for your bank transactions. Upload CSV, get insights instantly.',
+    description: 'Spots unusual transactions in your bank statement and shows where your money goes. Your file stays in your browser.',
     type: 'website',
   },
 };
