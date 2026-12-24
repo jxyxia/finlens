@@ -10,16 +10,14 @@ interface AnomalyDetailsProps {
 const TYPE_ICONS: Record<string, string> = {
   high_amount:    '💸',
   unknown_merchant: '👤',
-  unusual_time:   '🌙',
-  duplicate:      '🔁',
+  subscription_spike: '🔁',
   category_spike: '📈',
 };
 
 const TYPE_LABELS: Record<string, string> = {
   high_amount:      'High Amount',
   unknown_merchant: 'Unknown Merchant',
-  unusual_time:     'Unusual Time',
-  duplicate:        'Possible Duplicate',
+  subscription_spike: 'Subscription Spike',
   category_spike:   'Category Spike',
 };
 
